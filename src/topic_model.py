@@ -1,3 +1,6 @@
+import re
+
+import numpy as np
 from sklearn.decomposition import LatentDirichletAllocation
 from sklearn.feature_extraction.text import CountVectorizer
 
@@ -23,18 +26,80 @@ documents = [
     """
 ]
 
-def LDA(documents:list[str]=documents, num_topics:int=3):
+def extract_sentences(doc:str):
+    raw_chunks = [part.strip() for part in re.split(r'[.\r\n]+', doc) if part.strip()]
+    sentences = []
+
+    for chunk in raw_chunks:
+        cleand = chunk.strip()
+        if len(cleand) > 0:
+            sentences.append(cleand)
+
+    return sentences
+
+def normalize_sum_to_one(vec):
+  vec = np.asarray(vec, dtype=float)
+  total = vec.sum()
+  return vec / total if total > 0 else vec
+
+def score_sentence_for_topic(
+    documents:list[str],
+    vectorizer,
+    lda_model,
+    doc_topic_dist,
+    topic_idx,
+    top_k_words
+):
+    vocab = vectorizer.get_feature_names_out()
+    topic_weights = normalize_sum_to_one(lda_model.components_[topic_idx])
+    top_words = [
+        vocab[i] for i in top_k_words(
+            lda_model.COMPONENTS_[topic_idx], top_k_words
+        )
+    ]
+
+    ranked_sentences = []
+    for doc_idx, doc in enumerate(documents):
+        doc_weight = doc_topic_dist[doc_idx][topic_idx]
+        for sentence in extract_sentences(doc):
+            sent_dtm = vectorizer.transfrom([sentence])
+            _, active_term_indices = np.nonzero(sent_dtm)
+            word_score = np.sum(
+                topic_weights[idx] for idx in active_term_indices
+            )
+            final_score = word_score * doc_weight
+
+            ranked_sentences.append((final_score, sentence))
+    ranked_sentences = sorted(
+        ranked_sentences,
+        key=lambda x: x[0],
+        reverse=True
+    )
+    return top_words, ranked_sentences
+
+def LDA(documents:list[str]=documents, num_topics:int=3, top_k_words:int=5, top_k_sentences:int=2):
     vectorizer = CountVectorizer(max_df=0.95, min_df=1, stop_words="english")
     dtm = vectorizer.fit_transform(documents)
 
     lda = LatentDirichletAllocation(n_components=num_topics, random_state=42)
-    lda.fit(dtm)
+    doc_topic_dist = lda.fit(dtm)
 
-    # 3. Display the top words for each topic
-    words = vectorizer.get_feature_names_out()
-    for topic_idx, topic in enumerate(lda.components_):
-      top_words = [words[i] for i in topic.argsort()[:-6:-1]]
-      print(f"Topic {topic_idx + 1}: {', '.join(top_words)}")
+    for topic_idx in range(num_topics):
+        top_words, ranked_sentences = score_sentence_for_topic(
+            documents=documents,
+            vectorizer=vectorizer,
+            lda_model=lda,
+            doc_topic_dist=doc_topic_dist,
+            topic_idx=topic_idx,
+            top_k_words=top_k_words
+        )
+        summary_sentences = [
+            sent for (score,sent) in ranked_sentences[0:top_k_sentences]
+        ]
+        print(f"Topic: {topic_idx+1}: {', '.join(top_words)}")
+
+        for sent in summary_sentences:
+            print(f"-{sent}\n")
 
 if __name__ == "__main__":
     print(LDA(documents=documents, num_topics=3))

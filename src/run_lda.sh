@@ -28,6 +28,7 @@ mkdir -p "$HF_HOME" "$EVALUATE_CACHE_DIR" "$TRANSFORMERS_CACHE"
 module purge
 
 module load uv
+uv add scikit-learn
 uv sync
 
 uv run topic_model.py
