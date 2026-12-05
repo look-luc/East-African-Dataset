@@ -35,3 +35,6 @@ def LDA(documents:list[str]=documents, num_topics:int=3):
     for topic_idx, topic in enumerate(lda.components_):
       top_words = [words[i] for i in topic.argsort()[:-6:-1]]
       print(f"Topic {topic_idx + 1}: {', '.join(top_words)}")
+
+if __name__ == "__main__":
+    print(LDA(documents=documents, num_topics=3))
