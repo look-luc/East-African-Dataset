@@ -23,6 +23,41 @@ documents = [
     For instance search
     Kana ka nikora kona kora kora nako kana ka nikora kona kora
     Although this is a tongue twister no model can get it right yet.
+    """,
+    """
+    The development of a local Ekegusii–English machine translation system presents several challenges related to data availability, language structure, preprocessing, model development and evaluation. The key challenges are outlined below.
+
+    1. Limited Availability of Training Data
+
+    The dataset available for the project contains only 40 records. This is a very small amount of parallel Ekegusii–English data for machine translation. It limits the model’s ability to learn different vocabulary, sentence structures and grammatical patterns. As a result, the model may memorize the available examples instead of learning how to translate new sentences accurately.
+
+    2. Linguistic Complexity of Ekegusii
+
+    Ekegusii has grammatical structures that differ from English. Words may contain prefixes, suffixes and other elements that carry grammatical information. The model must understand how words relate to one another within a sentence, rather than translating each word independently. Failure to capture these relationships can result in grammatically incorrect or unnatural translations.
+
+    3. Word Segmentation and Morphological Analysis
+
+    Some Ekegusii words contain several meaningful linguistic components. The dataset includes a morpheme_breaks field intended to represent word segmentation or morphological decomposition. The model must learn how these components contribute to the meaning of a complete word. Incorrect or inconsistent segmentation can affect tokenization and the model’s ability to recognize related word forms.
+
+    4. Ambiguity and Cultural Interpretation
+
+    Some Ekegusii expressions, especially proverbs, carry cultural meanings that cannot be captured through literal word-for-word translation. For example, “Obosio tibogendereria omotwe” is represented in the dataset as “The face does not lead the head.” The system may translate the individual words but fail to communicate the intended message or cultural meaning.
+
+    5. Data Inconsistency and Preprocessing
+
+    processed. For example, the dataset contains variations such as “Enyang’au” and “enyang au”. A tokenizer may treat these forms as different tokens even when they are intended to represent the same word. Such inconsistencies can create a fragmented vocabulary and reduce translation consistency.
+
+    6. Duplicate Records and Data Leakage
+
+    The dataset contains repeated Ekegusii sentences. If identical or closely related sentences appear in both the training and testing sets, the model may appear to perform well because it has already encountered those examples. This can make the evaluation results misleading. Duplicate checking and a careful separation of training and testing data are therefore necessary.
+
+    7. Computational and Hardware Limitations
+
+    More complex machine learning models, particularly transformer-based models, can require substantial processing power, RAM and GPU memory. Limited computer resources may lead to slow training, memory errors or restrictions on the size of the model that can be used. These are potential limitations and should only be reported as experienced problems if they occurred during the actual implementation.
+
+    8. Difficulty Evaluating Translation Accuracy
+
+    Translation quality involves more than matching individual words. A translation may be understandable but fail to preserve the original meaning, grammar or cultural context. Automated evaluation measures such as BLEU may not fully capture these aspects, particularly when different English expressions can communicate the same meaning. Human assessment by fluent Ekegusii speakers is therefore important.
     """
 ]
 
