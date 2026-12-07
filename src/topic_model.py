@@ -89,7 +89,7 @@ def score_sentence_for_topic(
     topic_weights = normalize_sum_to_one(lda_model.components_[topic_idx])
     top_words = [
         vocab[i] for i in top_k_words(
-            lda_model.COMPONENTS_[topic_idx], top_k_words
+            lda_model.components_[topic_idx], top_k_words
         )
     ]
 
